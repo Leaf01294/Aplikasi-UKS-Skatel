@@ -3,13 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Siswa extends Model
 {
     protected $fillable = ['nama', 'kelas', 'jurusan', 'jenis_kelamin', 'no_hp'];
 
-    public function kunjungans(): HasMany
+    // 1 siswa punya banyak kunjungan
+    public function kunjungan()
     {
         return $this->hasMany(Kunjungan::class);
     }

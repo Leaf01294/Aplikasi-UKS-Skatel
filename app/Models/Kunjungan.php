@@ -3,22 +3,19 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Kunjungan extends Model
 {
-    protected $fillable = [
-        'siswa_id', 'obat_id', 'tanggal_kunjungan', 'keluhan', 'jumlah_obat',
-    ];
+    protected $fillable = ['siswa_id', 'obat_id', 'tanggal_kunjungan', 'keluhan', 'jumlah_obat'];
 
-    protected $casts = ['tanggal_kunjungan' => 'date'];
-
-    public function siswa(): BelongsTo
+    // 1 kunjungan milik 1 siswa
+    public function siswa()
     {
         return $this->belongsTo(Siswa::class);
     }
 
-    public function obat(): BelongsTo
+    // 1 kunjungan memakai 1 obat
+    public function obat()
     {
         return $this->belongsTo(Obat::class);
     }

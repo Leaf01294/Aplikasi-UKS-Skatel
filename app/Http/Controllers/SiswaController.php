@@ -9,8 +9,7 @@ class SiswaController extends Controller
 {
     public function index()
     {
-        $siswa = Siswa::latest()->paginate(10);
-
+        $siswas = Siswa::all();
         return view('siswa.index', compact('siswas'));
     }
 
@@ -21,10 +20,17 @@ class SiswaController extends Controller
 
     public function store(Request $request)
     {
-        Siswa::create($this->validateData($request));
+        $request->validate([
+            'nama'          => 'required',
+            'kelas'         => 'required',
+            'jurusan'       => 'required',
+            'jenis_kelamin' => 'required',
+            'no_hp'         => 'required',
+        ]);
 
-        return redirect()->route('siswa.index')
-            ->with('success', 'Data siswa berhasil ditambahkan.');
+        Siswa::create($request->all());
+
+        return redirect()->route('siswa.index')->with('success', 'Data siswa berhasil ditambahkan');
     }
 
     public function edit(Siswa $siswa)
@@ -34,28 +40,23 @@ class SiswaController extends Controller
 
     public function update(Request $request, Siswa $siswa)
     {
-        $siswa->update($this->validateData($request));
+        $request->validate([
+            'nama'          => 'required',
+            'kelas'         => 'required',
+            'jurusan'       => 'required',
+            'jenis_kelamin' => 'required',
+            'no_hp'         => 'required',
+        ]);
 
-        return redirect()->route('siswa.index')
-            ->with('success', 'Data siswa berhasil diubah.');
+        $siswa->update($request->all());
+
+        return redirect()->route('siswa.index')->with('success', 'Data siswa berhasil diubah');
     }
 
     public function destroy(Siswa $siswa)
     {
-        $siswa->delete(); // riwayat kunjungan ikut terhapus (cascade)
+        $siswa->delete();
 
-        return redirect()->route('siswa.index')
-            ->with('success', 'Data siswa berhasil dihapus.');
-    }
-
-    private function validateData(Request $request): array
-    {
-        return $request->validate([
-            'nama'          => 'required|string|max:255',
-            'kelas'         => 'required|string|max:50',
-            'jurusan'       => 'required|string|max:100',
-            'jenis_kelamin' => 'required|in:Laki-laki,Perempuan',
-            'no_hp'         => 'required|string|max:20',
-        ]);
+        return redirect()->route('siswa.index')->with('success', 'Data siswa berhasil dihapus');
     }
 }
