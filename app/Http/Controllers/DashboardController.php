@@ -2,63 +2,29 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Models\Kunjungan;
+use App\Models\Obat;
+use App\Models\Siswa;
 
 class DashboardController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
-    }
+        $totalSiswa     = Siswa::count();
+        $totalObat      = Obat::count();
+        $totalKunjungan = Kunjungan::count();
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
+        // obat dengan stok 10 atau kurang
+        $stokMenipis = Obat::where('jumlah_stok', '<=', 10)->get();
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
+        // obat yang sudah / akan kadaluarsa dalam 30 hari
+        $hampirKadaluarsa = Obat::whereDate('tanggal_kadaluarsa', '<=', now()->addDays(30))->get();
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
+        $kunjunganTerbaru = Kunjungan::with('siswa', 'obat')->latest('tanggal_kunjungan')->take(5)->get();
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return view('dashboard.index', compact(
+            'totalSiswa', 'totalObat', 'totalKunjungan',
+            'stokMenipis', 'hampirKadaluarsa', 'kunjunganTerbaru'
+        ));
     }
 }
