@@ -3,63 +3,65 @@
 namespace App\Http\Controllers;
 
 use App\Models\Obat;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 
 class ObatController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        //
+        $obats = Obat::latest()->paginate(10);
+
+        return view('obat.index', compact('obats'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        return view('obat.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        Obat::create($this->validateData($request));
+
+        return redirect()->route('obat.index')
+            ->with('success', 'Data obat berhasil ditambahkan.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Obat $obat)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Obat $obat)
     {
-        //
+        return view('obat.edit', compact('obat'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Obat $obat)
     {
-        //
+        $obat->update($this->validateData($request));
+
+        return redirect()->route('obat.index')
+            ->with('success', 'Data obat berhasil diubah.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Obat $obat)
     {
-        //
+        try {
+            $obat->delete();
+        } catch (QueryException $e) {
+            return redirect()->route('obat.index')
+                ->with('error', 'Obat tidak bisa dihapus karena sudah dipakai di data kunjungan.');
+        }
+
+        return redirect()->route('obat.index')
+            ->with('success', 'Data obat berhasil dihapus.');
+    }
+
+    private function validateData(Request $request): array
+    {
+        return $request->validate([
+            'nama_obat'          => 'required|string|max:255',
+            'kategori'           => 'required|string|max:100',
+            'jumlah_stok'        => 'required|integer|min:0',
+            'satuan'             => 'required|string|max:30',
+            'tanggal_kadaluarsa' => 'nullable|date',
+        ]);
     }
 }
