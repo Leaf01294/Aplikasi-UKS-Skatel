@@ -9,7 +9,7 @@ class SiswaController extends Controller
 {
     public function index()
     {
-        $siswas = Siswa::latest()->paginate(10);
+        $siswa = Siswa::latest()->paginate(10);
 
         return view('siswa.index', compact('siswas'));
     }

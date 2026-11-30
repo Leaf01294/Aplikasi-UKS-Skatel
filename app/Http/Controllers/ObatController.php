@@ -10,9 +10,9 @@ class ObatController extends Controller
 {
     public function index()
     {
-        $obats = Obat::latest()->paginate(10);
+        $obat = Obat::latest()->paginate(10);
 
-        return view('obat.index', compact('obats'));
+        return view('obat.index', compact('obat'));
     }
 
     public function create()
