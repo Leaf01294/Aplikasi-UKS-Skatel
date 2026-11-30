@@ -3,16 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Obat;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 
 class ObatController extends Controller
 {
     public function index()
     {
-        $obat = Obat::latest()->paginate(10);
-
-        return view('obat.index', compact('obat'));
+        $obats = Obat::all();
+        return view('obat.index', compact('obats'));
     }
 
     public function create()
@@ -22,10 +20,16 @@ class ObatController extends Controller
 
     public function store(Request $request)
     {
-        Obat::create($this->validateData($request));
+        $request->validate([
+            'nama_obat'   => 'required',
+            'kategori'    => 'required',
+            'jumlah_stok' => 'required|integer|min:0',
+            'satuan'      => 'required',
+        ]);
 
-        return redirect()->route('obat.index')
-            ->with('success', 'Data obat berhasil ditambahkan.');
+        Obat::create($request->all());
+
+        return redirect()->route('obat.index')->with('success', 'Data obat berhasil ditambahkan');
     }
 
     public function edit(Obat $obat)
@@ -35,33 +39,27 @@ class ObatController extends Controller
 
     public function update(Request $request, Obat $obat)
     {
-        $obat->update($this->validateData($request));
+        $request->validate([
+            'nama_obat'   => 'required',
+            'kategori'    => 'required',
+            'jumlah_stok' => 'required|integer|min:0',
+            'satuan'      => 'required',
+        ]);
 
-        return redirect()->route('obat.index')
-            ->with('success', 'Data obat berhasil diubah.');
+        $obat->update($request->all());
+
+        return redirect()->route('obat.index')->with('success', 'Data obat berhasil diubah');
     }
 
     public function destroy(Obat $obat)
     {
-        try {
-            $obat->delete();
-        } catch (QueryException $e) {
-            return redirect()->route('obat.index')
-                ->with('error', 'Obat tidak bisa dihapus karena sudah dipakai di data kunjungan.');
+        // obat yang sudah pernah dipakai tidak boleh dihapus
+        if ($obat->kunjungans()->count() > 0) {
+            return back()->with('error', 'Obat tidak bisa dihapus karena sudah dipakai di data kunjungan');
         }
 
-        return redirect()->route('obat.index')
-            ->with('success', 'Data obat berhasil dihapus.');
-    }
+        $obat->delete();
 
-    private function validateData(Request $request): array
-    {
-        return $request->validate([
-            'nama_obat'          => 'required|string|max:255',
-            'kategori'           => 'required|string|max:100',
-            'jumlah_stok'        => 'required|integer|min:0',
-            'satuan'             => 'required|string|max:30',
-            'tanggal_kadaluarsa' => 'nullable|date',
-        ]);
+        return redirect()->route('obat.index')->with('success', 'Data obat berhasil dihapus');
     }
 }
