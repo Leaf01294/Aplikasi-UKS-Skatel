@@ -3,7 +3,7 @@
         <label class="form-label">Siswa</label>
         <select name="siswa_id" class="form-select @error('siswa_id') is-invalid @enderror">
             <option value="">-- Pilih Siswa --</option>
-            @foreach ($siswas as $s)
+            @foreach ($siswa as $s)
                 <option value="{{ $s->id }}" {{ old('siswa_id', $kunjungan->siswa_id ?? '') == $s->id ? 'selected' : '' }}>
                     {{ $s->nama }} ({{ $s->kelas }})
                 </option>
@@ -30,7 +30,7 @@
         <label class="form-label">Obat yang Diberikan</label>
         <select name="obat_id" class="form-select @error('obat_id') is-invalid @enderror">
             <option value="">-- Pilih Obat --</option>
-            @foreach ($obats as $o)
+            @foreach ($obat as $o)
                 <option value="{{ $o->id }}" {{ old('obat_id', $kunjungan->obat_id ?? '') == $o->id ? 'selected' : '' }}>
                     {{ $o->nama_obat }} (stok: {{ $o->jumlah_stok }} {{ $o->satuan }})
                 </option>

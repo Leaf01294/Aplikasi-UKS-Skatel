@@ -10,8 +10,8 @@ class SiswaSeeder extends Seeder
     public function run(): void
     {
         $data = [
-            ['nama' => 'Ahmad Fauzan', 'kelas' => 'XI PPLG 1', 'jurusan' => 'PPLG', 'jenis_kelamin' => 'Laki-laki', 'no_hp' => '081234567801'],
-            ['nama' => 'Rizky Pratama', 'kelas' => 'XI PPLG 2', 'jurusan' => 'PPLG', 'jenis_kelamin' => 'Laki-laki', 'no_hp' => '081234567802'],
+            ['nama' => 'Ahmad Fauzan', 'kelas' => 'XI PPLG 1', 'jurusan' => 'PPLG', 'jenis_kelamin' => 'Laki-Laki', 'no_hp' => '081234567801'],
+            ['nama' => 'Rizky Pratama', 'kelas' => 'XI PPLG 2', 'jurusan' => 'PPLG', 'jenis_kelamin' => 'Laki-Laki', 'no_hp' => '081234567802'],
             ['nama' => 'Dinda Putri', 'kelas' => 'XI PPLG 1', 'jurusan' => 'PPLG', 'jenis_kelamin' => 'Perempuan', 'no_hp' => '081234567803'],
         ];
 

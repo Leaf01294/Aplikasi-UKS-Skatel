@@ -16,7 +16,7 @@
         <div class="col-md-4">
             <select id="filterKategori" class="form-select">
                 <option value="">Semua Kategori</option>
-                @foreach ($obats->pluck('kategori')->unique() as $kategori)
+                @foreach ($obat->pluck('kategori')->unique() as $kategori)
                     <option value="{{ $kategori }}">{{ $kategori }}</option>
                 @endforeach
             </select>
@@ -41,7 +41,7 @@
             </tr>
         </thead>
         <tbody>
-        @foreach ($obats as $obat)
+        @foreach ($obat as $obat)
             @php
                 if ($obat->jumlah_stok == 0) {
                     $status = 'habis';

@@ -16,7 +16,7 @@
         <div class="col-md-4">
             <select id="filterKelas" class="form-select">
                 <option value="">Semua Kelas</option>
-                @foreach ($siswas->pluck('kelas')->unique() as $kelas)
+                @foreach ($siswa->pluck('kelas')->unique() as $kelas)
                     <option value="{{ $kelas }}">{{ $kelas }}</option>
                 @endforeach
             </select>
@@ -24,7 +24,7 @@
         <div class="col-md-3">
             <select id="filterJk" class="form-select">
                 <option value="">Semua Jenis Kelamin</option>
-                <option value="Laki-laki">Laki-laki</option>
+                <option value="Laki-Laki">Laki-Laki</option>
                 <option value="Perempuan">Perempuan</option>
             </select>
         </div>
@@ -40,7 +40,7 @@
             </tr>
         </thead>
         <tbody>
-        @foreach ($siswas as $siswa)
+        @foreach ($siswa as $siswa)
             <tr class="baris"
                 data-cari="{{ strtolower($siswa->nama . ' ' . $siswa->kelas . ' ' . $siswa->no_hp) }}"
                 data-kelas="{{ $siswa->kelas }}"

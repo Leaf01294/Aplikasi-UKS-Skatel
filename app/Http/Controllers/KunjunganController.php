@@ -11,19 +11,19 @@ class KunjunganController extends Controller
 {
     public function index()
     {
-        $kunjungans = Kunjungan::with('siswa', 'obat')->latest('tanggal_kunjungan')->get();
-        $obats      = Obat::all();
+        $kunjungan  = Kunjungan::with('siswa', 'obat')->latest('tanggal_kunjungan')->get();
+        $obat       = Obat::all();
         $kelasList  = Siswa::select('kelas')->distinct()->pluck('kelas');
 
-        return view('kunjungan.index', compact('kunjungans', 'obats', 'kelasList'));
+        return view('kunjungan.index', compact('kunjungan', 'obat', 'kelasList'));
     }
 
     public function create()
     {
-        $siswas = Siswa::all();
-        $obats  = Obat::all();
+        $siswa = Siswa::all();
+        $obat  = Obat::all();
 
-        return view('kunjungan.create', compact('siswas', 'obats'));
+        return view('kunjungan.create', compact('siswa', 'obat'));
     }
 
     public function store(Request $request)
@@ -51,10 +51,10 @@ class KunjunganController extends Controller
 
     public function edit(Kunjungan $kunjungan)
     {
-        $siswas = Siswa::all();
-        $obats  = Obat::all();
+        $siswa = Siswa::all();
+        $obat  = Obat::all();
 
-        return view('kunjungan.edit', compact('kunjungan', 'siswas', 'obats'));
+        return view('kunjungan.edit', compact('kunjungan', 'siswa', 'obat'));
     }
 
     public function update(Request $request, Kunjungan $kunjungan)

@@ -24,7 +24,7 @@
         <div class="col-md-2">
             <select id="filterObat" class="form-select">
                 <option value="">Semua Obat</option>
-                @foreach ($obats as $obat)
+                @foreach ($obat as $obat)
                     <option value="{{ $obat->nama_obat }}">{{ $obat->nama_obat }}</option>
                 @endforeach
             </select>
@@ -47,7 +47,7 @@
             </tr>
         </thead>
         <tbody>
-        @foreach ($kunjungans as $k)
+        @foreach ($kunjungan as $k)
             <tr class="baris"
                 data-cari="{{ strtolower($k->siswa->nama . ' ' . $k->keluhan . ' ' . $k->obat->nama_obat) }}"
                 data-kelas="{{ $k->siswa->kelas }}"

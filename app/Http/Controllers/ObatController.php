@@ -9,8 +9,8 @@ class ObatController extends Controller
 {
     public function index()
     {
-        $obats = Obat::all();
-        return view('obat.index', compact('obats'));
+        $obat = Obat::all();
+        return view('obat.index', compact('obat'));
     }
 
     public function create()
