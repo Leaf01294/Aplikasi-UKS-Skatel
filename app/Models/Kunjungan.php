@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Kunjungan extends Model
 {
+    protected $table = 'kunjungan';
     protected $fillable = ['siswa_id', 'obat_id', 'tanggal_kunjungan', 'keluhan', 'jumlah_obat'];
 
     // 1 kunjungan milik 1 siswa
