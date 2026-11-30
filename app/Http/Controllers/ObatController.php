@@ -54,7 +54,7 @@ class ObatController extends Controller
     public function destroy(Obat $obat)
     {
         // obat yang sudah pernah dipakai tidak boleh dihapus
-        if ($obat->kunjungans()->count() > 0) {
+        if ($obat->kunjungan()->count() > 0) {
             return back()->with('error', 'Obat tidak bisa dihapus karena sudah dipakai di data kunjungan');
         }
 
