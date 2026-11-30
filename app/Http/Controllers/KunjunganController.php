@@ -6,106 +6,94 @@ use App\Models\Kunjungan;
 use App\Models\Obat;
 use App\Models\Siswa;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 class KunjunganController extends Controller
 {
     public function index()
     {
-        $kunjungan = Kunjungan::with(['siswa', 'obat'])
-            ->latest('tanggal_kunjungan')
-            ->latest('id')
-            ->paginate(10);
+        $kunjungans = Kunjungan::with('siswa', 'obat')->latest('tanggal_kunjungan')->get();
+        $obats      = Obat::all();
+        $kelasList  = Siswa::select('kelas')->distinct()->pluck('kelas');
 
-        return view('kunjungan.index', compact('kunjungan'));
+        return view('kunjungan.index', compact('kunjungans', 'obats', 'kelasList'));
     }
 
     public function create()
     {
-        return view('kunjungan.create', [
-            'siswa' => Siswa::orderBy('nama')->get(),
-            'obat'  => Obat::orderBy('nama_obat')->get(),
-        ]);
+        $siswas = Siswa::all();
+        $obats  = Obat::all();
+
+        return view('kunjungan.create', compact('siswas', 'obats'));
     }
 
     public function store(Request $request)
     {
-        $data = $this->validateData($request);
+        $request->validate([
+            'siswa_id'          => 'required',
+            'obat_id'           => 'required',
+            'tanggal_kunjungan' => 'required|date',
+            'keluhan'           => 'required',
+            'jumlah_obat'       => 'required|integer|min:1',
+        ]);
 
-        DB::transaction(function () use ($data) {
-            $obat = Obat::lockForUpdate()->findOrFail($data['obat_id']);
-            $this->pastikanStokCukup($obat, $data['jumlah_obat']);
+        // cek stok obat
+        $obat = Obat::find($request->obat_id);
+        if ($request->jumlah_obat > $obat->jumlah_stok) {
+            return back()->withInput()->with('error', 'Stok tidak cukup! Sisa stok ' . $obat->nama_obat . ': ' . $obat->jumlah_stok);
+        }
 
-            $obat->decrement('jumlah_stok', $data['jumlah_obat']);
-            Kunjungan::create($data);
-        });
+        // kurangi stok, lalu simpan kunjungan
+        $obat->decrement('jumlah_stok', $request->jumlah_obat);
+        Kunjungan::create($request->all());
 
-        return redirect()->route('kunjungan.index')
-            ->with('success', 'Data kunjungan berhasil ditambahkan.');
+        return redirect()->route('kunjungan.index')->with('success', 'Data kunjungan berhasil ditambahkan');
     }
 
     public function edit(Kunjungan $kunjungan)
     {
-        return view('kunjungan.edit', [
-            'kunjungan' => $kunjungan,
-            'siswa'    => Siswa::orderBy('nama')->get(),
-            'obat'     => Obat::orderBy('nama_obat')->get(),
-        ]);
+        $siswas = Siswa::all();
+        $obats  = Obat::all();
+
+        return view('kunjungan.edit', compact('kunjungan', 'siswas', 'obats'));
     }
 
     public function update(Request $request, Kunjungan $kunjungan)
     {
-        $data = $this->validateData($request);
+        $request->validate([
+            'siswa_id'          => 'required',
+            'obat_id'           => 'required',
+            'tanggal_kunjungan' => 'required|date',
+            'keluhan'           => 'required',
+            'jumlah_obat'       => 'required|integer|min:1',
+        ]);
 
-        DB::transaction(function () use ($data, $kunjungan) {
-            // 1. Kembalikan stok dari data lama
-            Obat::lockForUpdate()->findOrFail($kunjungan->obat_id)
-                ->increment('jumlah_stok', $kunjungan->jumlah_obat);
+        // stok yang tersedia (jika obatnya sama, stok lama dihitung kembali)
+        $obatBaru = Obat::find($request->obat_id);
+        $stokTersedia = $obatBaru->jumlah_stok;
+        if ($kunjungan->obat_id == $request->obat_id) {
+            $stokTersedia = $stokTersedia + $kunjungan->jumlah_obat;
+        }
 
-            // 2. Cek & kurangi stok sesuai data baru
-            $obatBaru = Obat::lockForUpdate()->findOrFail($data['obat_id']);
-            $this->pastikanStokCukup($obatBaru, $data['jumlah_obat']);
-            $obatBaru->decrement('jumlah_stok', $data['jumlah_obat']);
+        if ($request->jumlah_obat > $stokTersedia) {
+            return back()->withInput()->with('error', 'Stok tidak cukup! Stok tersedia: ' . $stokTersedia);
+        }
 
-            $kunjungan->update($data);
-        });
+        // kembalikan stok lama, lalu kurangi stok baru
+        Obat::find($kunjungan->obat_id)->increment('jumlah_stok', $kunjungan->jumlah_obat);
+        Obat::find($request->obat_id)->decrement('jumlah_stok', $request->jumlah_obat);
 
-        return redirect()->route('kunjungan.index')
-            ->with('success', 'Data kunjungan berhasil diubah.');
+        $kunjungan->update($request->all());
+
+        return redirect()->route('kunjungan.index')->with('success', 'Data kunjungan berhasil diubah');
     }
 
     public function destroy(Kunjungan $kunjungan)
     {
-        DB::transaction(function () use ($kunjungan) {
-            // Stok dikembalikan saat kunjungan dihapus
-            Obat::findOrFail($kunjungan->obat_id)
-                ->increment('jumlah_stok', $kunjungan->jumlah_obat);
+        // stok obat dikembalikan
+        Obat::find($kunjungan->obat_id)->increment('jumlah_stok', $kunjungan->jumlah_obat);
 
-            $kunjungan->delete();
-        });
+        $kunjungan->delete();
 
-        return redirect()->route('kunjungan.index')
-            ->with('success', 'Data kunjungan berhasil dihapus.');
-    }
-
-    private function validateData(Request $request): array
-    {
-        return $request->validate([
-            'siswa_id'          => 'required|exists:siswa,id',
-            'obat_id'           => 'required|exists:obat,id',
-            'tanggal_kunjungan' => 'required|date',
-            'keluhan'           => 'required|string|max:500',
-            'jumlah_obat'       => 'required|integer|min:1',
-        ]);
-    }
-
-    private function pastikanStokCukup(Obat $obat, int $jumlah): void
-    {
-        if ($obat->jumlah_stok < $jumlah) {
-            throw ValidationException::withMessages([
-                'jumlah_obat' => "Stok {$obat->nama_obat} tidak cukup (tersisa {$obat->jumlah_stok} {$obat->satuan}).",
-            ]);
-        }
+        return redirect()->route('kunjungan.index')->with('success', 'Data kunjungan berhasil dihapus');
     }
 }
